@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Transmetro GT — Control Central | DAM Corp</title>
+
+  <!-- Font Awesome para íconos -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <!-- Google Fonts: Syne (display) + DM Sans (cuerpo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       SIDEBAR — Menú lateral
+  ═══════════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Logo y marca -->
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <i class="fa-solid fa-bus-simple"></i>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">TRANSMETRO</span>
+        <span class="brand-sub">DAM Corp · Guatemala</span>
+      </div>
+    </div>
+
+    <!-- Estado del sistema (badge) -->
+    <div class="system-status-badge" id="systemBadge">
+      <span class="status-dot pulse"></span>
+      <span>Sistema Operativo</span>
+    </div>
+
+    <!-- Navegación principal -->
+    <nav class="sidebar-nav">
+      <p class="nav-label">PRINCIPAL</p>
+      <a href="#" class="nav-item active" data-section="dashboard">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-section="estaciones">
+        <i class="fa-solid fa-map-pin"></i>
+        <span>Estaciones</span>
+      </a>
+      <a href="#" class="nav-item" data-section="buses">
+        <i class="fa-solid fa-bus"></i>
+        <span>Buses</span>
+        <span class="nav-badge" id="alertBadge">0</span>
+      </a>
+      <a href="#" class="nav-item" data-section="pilotos">
+        <i class="fa-solid fa-id-card"></i>
+        <span>Pilotos</span>
+      </a>
+      <a href="#" class="nav-item" data-section="rutas">
+        <i class="fa-solid fa-route"></i>
+        <span>Rutas / GPS</span>
+      </a>
+
+      <p class="nav-label" style="margin-top:24px">SISTEMA</p>
+      <a href="#" class="nav-item" onclick="showToast('Módulo de reportes próximamente.','info')">
+        <i class="fa-solid fa-chart-bar"></i>
+        <span>Reportes</span>
+      </a>
+      <a href="#" class="nav-item" onclick="showToast('Configuración del sistema.','info')">
+        <i class="fa-solid fa-gear"></i>
+        <span>Configuración</span>
+      </a>
+    </nav>
+
+    <!-- Footer del sidebar -->
+    <div class="sidebar-footer">
+      <div class="user-avatar"><i class="fa-solid fa-user-shield"></i></div>
+      <div>
+        <p class="user-name">Administrador</p>
+        <p class="user-role">Control Central</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════════════════════
+       CONTENIDO PRINCIPAL
+  ═══════════════════════════════════════════ -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ── TOPBAR ── -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <!-- Botón toggle sidebar móvil -->
+        <button class="toggle-btn" id="toggleSidebar" onclick="toggleSidebar()">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="topbar-title">
+          <span id="pageTitle">Dashboard</span>
+          <span class="topbar-breadcrumb">Control Central / <b id="pageBreadcrumb">Dashboard</b></span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <!-- Hora en tiempo real -->
+        <div class="topbar-clock">
+          <i class="fa-regular fa-clock"></i>
+          <span id="clock">--:--:--</span>
+        </div>
+        <!-- Notificaciones -->
+        <button class="icon-btn" onclick="showToast('No hay nuevas notificaciones.','info')">
+          <i class="fa-solid fa-bell"></i>
+          <span class="notif-dot"></span>
+        </button>
+        <!-- Actualizar datos -->
+        <button class="refresh-btn" onclick="refreshData()">
+          <i class="fa-solid fa-rotate-right"></i>
+          Actualizar
+        </button>
+      </div>
+    </header>
+
+    <!-- ════════════════════════════════════
+         SECCIÓN: DASHBOARD
+    ════════════════════════════════════ -->
+    <section class="section active" id="sec-dashboard">
+
+      <!-- Hero del sistema -->
+      <div class="section-hero">
+        <div>
+          <h1 class="hero-title">Centro de Control Transmetro</h1>
+          <p class="hero-sub">Sistema de Monitoreo Integral · DAM Corp © 2025</p>
+        </div>
+        <div class="hero-chip">
+          <i class="fa-solid fa-satellite-dish"></i>
+          Monitoreo en Tiempo Real
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <!-- Estaciones -->
+        <div class="kpi-card" style="--accent:#2563eb">
+          <div class="kpi-icon" style="background:#2563eb15">
+            <i class="fa-solid fa-map-pin" style="color:#2563eb"></i>
+          </div>
+          <div class="kpi-info">
+            <span class="kpi-label">Estaciones Activas</span>
+            <span class="kpi-value" id="kpi-estaciones">12</span>
+          </div>
+          <div class="kpi-trend up"><i class="fa-solid fa-arrow-trend-up"></i> +2 este mes</div>
+        </div>
+
+        <!-- Buses -->
+        <div class="kpi-card" style="--accent:#0ea5e9">
+          <div class="kpi-icon" style="background:#0ea5e915">
+            <i class="fa-solid fa-bus" style="color:#0ea5e9"></i>
+          </div>
+          <div class="kpi-info">
+            <span class="kpi-label">Buses Activos</span>
+            <span class="kpi-value" id="kpi-buses">18</span>
+          </div>
+          <div class="kpi-trend up"><i class="fa-solid fa-arrow-trend-up"></i> 3 en ruta</div>
+        </div>
+
+        <!-- Líneas -->
+        <div class="kpi-card" style="--accent:#10b981">
+          <div class="kpi-icon" style="background:#10b98115">
+            <i class="fa-solid fa-route" style="color:#10b981"></i>
+          </div>
+          <div class="kpi-info">
+            <span class="kpi-label">Líneas Disponibles</span>
+            <span class="kpi-value" id="kpi-lineas">5</span>
+          </div>
+          <div class="kpi-trend up"><i class="fa-solid fa-circle-check"></i> Todas operativas</div>
+        </div>
+
+        <!-- Pasajeros -->
+        <div class="kpi-card" style="--accent:#f59e0b">
+          <div class="kpi-icon" style="background:#f59e0b15">
+            <i class="fa-solid fa-users" style="color:#f59e0b"></i>
+          </div>
+          <div class="kpi-info">
+            <span class="kpi-label">Pasajeros Hoy</span>
+            <span class="kpi-value" id="kpi-pasajeros">4,821</span>
+          </div>
+          <div class="kpi-trend up"><i class="fa-solid fa-arrow-trend-up"></i> +12% vs ayer</div>
+        </div>
+      </div>
+
+      <!-- Fila inferior dashboard: Estado de líneas + Actividad reciente -->
+      <div class="dash-row">
+
+        <!-- Panel: Estado de líneas -->
+        <div class="panel">
+          <div class="panel-header">
+            <span><i class="fa-solid fa-signal"></i> Estado de Líneas</span>
+            <span class="panel-chip">En vivo</span>
+          </div>
+          <div class="panel-body" id="lineasStatus">
+            <!-- generado por JS -->
+          </div>
+        </div>
+
+        <!-- Panel: Alertas del sistema -->
+        <div class="panel">
+          <div class="panel-header">
+            <span><i class="fa-solid fa-triangle-exclamation"></i> Alertas del Sistema</span>
+            <span class="panel-chip danger" id="alertCount">0 alertas</span>
+          </div>
+          <div class="panel-body" id="alertasPanel">
+            <!-- generado por JS -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Barra de monitoreo global -->
+      <div class="monitor-bar">
+        <div class="monitor-item">
+          <i class="fa-solid fa-microchip"></i>
+          <span>CPU del Sistema</span>
+          <div class="mini-bar"><div class="mini-fill" style="width:42%;background:#2563eb"></div></div>
+          <b>42%</b>
+        </div>
+        <div class="monitor-item">
+          <i class="fa-solid fa-wifi"></i>
+          <span>Red GPS</span>
+          <div class="mini-bar"><div class="mini-fill" style="width:91%;background:#10b981"></div></div>
+          <b>91%</b>
+        </div>
+        <div class="monitor-item">
+          <i class="fa-solid fa-database"></i>
+          <span>Almacenamiento</span>
+          <div class="mini-bar"><div class="mini-fill" style="width:67%;background:#f59e0b"></div></div>
+          <b>67%</b>
+        </div>
+        <div class="monitor-item">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Seguridad</span>
+          <div class="mini-bar"><div class="mini-fill" style="width:100%;background:#10b981"></div></div>
+          <b>100%</b>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ════════════════════════════════════
+         SECCIÓN: ESTACIONES
+    ════════════════════════════════════ -->
+    <section class="section" id="sec-estaciones">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><i class="fa-solid fa-map-pin"></i> Módulo de Estaciones</h2>
+          <p class="section-desc">Registro y monitoreo de todas las estaciones del sistema Transmetro.</p>
+        </div>
+        <button class="btn-primary" onclick="showToast('Función de agregar estación próximamente.','info')">
+          <i class="fa-solid fa-plus"></i> Nueva Estación
+        </button>
+      </div>
+
+      <!-- Barra de búsqueda -->
+      <div class="search-bar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="buscarEstacion" placeholder="Buscar estación por nombre o zona…" oninput="filtrarEstaciones()"/>
+      </div>
+
+      <!-- Tabla de estaciones -->
+      <div class="table-wrapper">
+        <table class="data-table" id="tablaEstaciones">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nombre de Estación</th>
+              <th>Zona</th>
+              <th>Capacidad</th>
+              <th>Ocupación</th>
+              <th>Aforo</th>
+              <th>Seguridad</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyEstaciones">
+            <!-- generado por JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════
+         SECCIÓN: BUSES
+    ════════════════════════════════════ -->
+    <section class="section" id="sec-buses">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><i class="fa-solid fa-bus"></i> Módulo de Buses</h2>
+          <p class="section-desc">Control en tiempo real de la flota de buses Transmetro.</p>
+        </div>
+        <button class="btn-primary" onclick="showToast('Función de registrar bus próximamente.','info')">
+          <i class="fa-solid fa-plus"></i> Registrar Bus
+        </button>
+      </div>
+
+      <!-- Leyenda de alertas -->
+      <div class="alert-legend">
+        <span class="legend-item"><span class="dot orange"></span> Supera 50% capacidad — Alerta de ocupación</span>
+        <span class="legend-item"><span class="dot blue"></span> Menor al 25% — Espera mínima 5 min</span>
+      </div>
+
+      <!-- Cards de buses -->
+      <div class="buses-grid" id="busesGrid">
+        <!-- generado por JS -->
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════
+         SECCIÓN: PILOTOS
+    ════════════════════════════════════ -->
+    <section class="section" id="sec-pilotos">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><i class="fa-solid fa-id-card"></i> Módulo de Pilotos</h2>
+          <p class="section-desc">Registro del personal de conducción autorizado.</p>
+        </div>
+        <button class="btn-primary" onclick="showToast('Función de registrar piloto próximamente.','info')">
+          <i class="fa-solid fa-plus"></i> Registrar Piloto
+        </button>
+      </div>
+
+      <!-- Barra de búsqueda -->
+      <div class="search-bar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="buscarPiloto" placeholder="Buscar piloto por nombre o DPI…" oninput="filtrarPilotos()"/>
+      </div>
+
+      <!-- Tabla de pilotos -->
+      <div class="table-wrapper">
+        <table class="data-table" id="tablaPilotos">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nombre Completo</th>
+              <th>DPI</th>
+              <th>Teléfono</th>
+              <th>Línea Asignada</th>
+              <th>Turno</th>
+              <th>Estado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyPilotos">
+            <!-- generado por JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════
+         SECCIÓN: RUTAS / GPS
+    ════════════════════════════════════ -->
+    <section class="section" id="sec-rutas">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><i class="fa-solid fa-route"></i> Módulo de Rutas / GPS</h2>
+          <p class="section-desc">Visualización de rutas simuladas y estado operativo por línea.</p>
+        </div>
+        <div class="hero-chip"><i class="fa-solid fa-location-dot"></i> GPS Activo</div>
+      </div>
+
+      <!-- Cards de rutas -->
+      <div class="rutas-grid" id="rutasGrid">
+        <!-- generado por JS -->
+      </div>
+
+      <!-- Mapa simulado -->
+      <div class="panel" style="margin-top:24px">
+        <div class="panel-header">
+          <span><i class="fa-solid fa-map"></i> Mapa de Red Transmetro (Simulado)</span>
+          <span class="panel-chip">SVG</span>
+        </div>
+        <div class="panel-body">
+          <div class="mapa-container">
+            <svg viewBox="0 0 700 320" class="mapa-svg" xmlns="http://www.w3.org/2000/svg">
+              <!-- Línea Troncal (Azul) -->
+              <line x1="60" y1="160" x2="640" y2="160" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>
+              <!-- Línea Norte (Verde) -->
+              <line x1="200" y1="50" x2="200" y2="280" stroke="#10b981" stroke-width="4" stroke-dasharray="8,4"/>
+              <!-- Línea Sur (Naranja) -->
+              <line x1="420" y1="40" x2="560" y2="270" stroke="#f59e0b" stroke-width="4" stroke-dasharray="8,4"/>
+              <!-- Línea Express (Gris) -->
+              <line x1="60" y1="100" x2="640" y2="100" stroke="#94a3b8" stroke-width="3" stroke-dasharray="12,5"/>
+
+              <!-- Estaciones Troncal -->
+              <circle cx="60"  cy="160" r="9" fill="#fff" stroke="#2563eb" stroke-width="3"/>
+              <circle cx="200" cy="160" r="9" fill="#fff" stroke="#2563eb" stroke-width="3"/>
+              <circle cx="340" cy="160" r="9" fill="#fff" stroke="#2563eb" stroke-width="3"/>
+              <circle cx="480" cy="160" r="9" fill="#fff" stroke="#2563eb" stroke-width="3"/>
+              <circle cx="640" cy="160" r="9" fill="#fff" stroke="#2563eb" stroke-width="3"/>
+              <!-- Estaciones Norte -->
+              <circle cx="200" cy="80"  r="7" fill="#fff" stroke="#10b981" stroke-width="2.5"/>
+              <circle cx="200" cy="240" r="7" fill="#fff" stroke="#10b981" stroke-width="2.5"/>
+              <!-- Estaciones Sur -->
+              <circle cx="480" cy="90"  r="7" fill="#fff" stroke="#f59e0b" stroke-width="2.5"/>
+              <circle cx="540" cy="240" r="7" fill="#fff" stroke="#f59e0b" stroke-width="2.5"/>
+
+              <!-- Labels -->
+              <text x="60"  y="180" text-anchor="middle" font-size="10" fill="#475569">Centra Norte</text>
+              <text x="200" y="180" text-anchor="middle" font-size="10" fill="#475569">Vista Herm.</text>
+              <text x="340" y="180" text-anchor="middle" font-size="10" fill="#475569">Trébol</text>
+              <text x="480" y="180" text-anchor="middle" font-size="10" fill="#475569">La Aurora</text>
+              <text x="640" y="180" text-anchor="middle" font-size="10" fill="#475569">Petapa</text>
+              <text x="200" y="72"  text-anchor="middle" font-size="10" fill="#10b981">El Naranjo</text>
+              <text x="200" y="258" text-anchor="middle" font-size="10" fill="#10b981">Z.12 Sur</text>
+              <text x="490" y="82"  text-anchor="middle" font-size="10" fill="#f59e0b">Aeropuerto</text>
+              <text x="550" y="258" text-anchor="middle" font-size="10" fill="#f59e0b">Villa Canales</text>
+
+              <!-- Leyenda mapa -->
+              <rect x="30" y="10" width="180" height="75" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+              <line x1="45" y1="27" x2="75" y2="27" stroke="#2563eb" stroke-width="4"/>
+              <text x="82" y="31" font-size="10" fill="#334155">Línea Troncal</text>
+              <line x1="45" y1="43" x2="75" y2="43" stroke="#10b981" stroke-width="3" stroke-dasharray="6,3"/>
+              <text x="82" y="47" font-size="10" fill="#334155">Línea Norte</text>
+              <line x1="45" y1="59" x2="75" y2="59" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6,3"/>
+              <text x="82" y="63" font-size="10" fill="#334155">Línea Sur</text>
+              <line x1="45" y1="75" x2="75" y2="75" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="8,3"/>
+              <text x="82" y="79" font-size="10" fill="#334155">Línea Express</text>
+
+              <!-- Bus animado en troncal -->
+              <rect class="bus-anim" x="0" y="150" width="20" height="14" rx="3" fill="#2563eb"/>
+              <text class="bus-anim" x="10" y="162" text-anchor="middle" font-size="8" fill="#fff">BUS</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════════════
+       TOAST (notificaciones)
+  ═══════════════════════════════ -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
